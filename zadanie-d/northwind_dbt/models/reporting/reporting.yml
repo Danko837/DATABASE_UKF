@@ -1,0 +1,63 @@
+version: 2
+
+models:
+  - name: rpt_sales_by_month
+    description: Tržby a počet objednávok podľa mesiacov (vývoj v čase).
+    columns:
+      - name: year
+        description: Rok.
+      - name: month
+        description: Číslo mesiaca.
+      - name: month_name
+        description: Názov mesiaca.
+      - name: year_month
+        description: Rok a mesiac v tvare RRRR-MM (popis osi grafu).
+        data_tests:
+          - unique
+          - not_null
+      - name: order_count
+        description: Počet objednávok v mesiaci.
+      - name: total_quantity
+        description: Počet predaných kusov.
+      - name: revenue
+        description: Tržby za mesiac.
+      - name: avg_order_value
+        description: Priemerná hodnota jednej objednávky.
+
+  - name: rpt_sales_by_category
+    description: Tržby podľa kategórií produktov.
+    columns:
+      - name: category_name
+        description: Názov kategórie.
+        data_tests:
+          - unique
+          - not_null
+      - name: product_count
+        description: Počet rôznych predaných produktov v kategórii.
+      - name: order_count
+        description: Počet objednávok, ktoré obsahovali produkt z kategórie.
+      - name: total_quantity
+        description: Počet predaných kusov.
+      - name: revenue
+        description: Tržby za kategóriu.
+      - name: revenue_share_pct
+        description: Podiel kategórie na celkových tržbách v percentách.
+
+  - name: rpt_sales_by_country
+    description: Tržby podľa krajiny zákazníka.
+    columns:
+      - name: country_name
+        description: Krajina zákazníka.
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_count
+        description: Počet zákazníkov, ktorí z krajiny objednali.
+      - name: order_count
+        description: Počet objednávok.
+      - name: revenue
+        description: Tržby z krajiny.
+      - name: avg_order_value
+        description: Priemerná hodnota jednej objednávky.
+      - name: revenue_share_pct
+        description: Podiel krajiny na celkových tržbách v percentách.

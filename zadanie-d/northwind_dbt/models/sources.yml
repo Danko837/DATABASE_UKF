@@ -1,0 +1,23 @@
+version: 2
+
+sources:
+  - name: bronze
+    schema: "{{ var('bronze_schema') }}"
+    description: "Surové dáta Northwind načítané z CSV cez ingestion/1_ingestion.sql"
+    tables:
+      - name: categories
+        description: Kategórie produktov.
+      - name: customers
+        description: Zákazníci.
+      - name: employees
+        description: Zamestnanci, ktorí vybavujú objednávky.
+      - name: shippers
+        description: Prepravcovia.
+      - name: suppliers
+        description: Dodávatelia produktov.
+      - name: products
+        description: Produkty s cenou, kategóriou a dodávateľom.
+      - name: orders
+        description: Hlavičky objednávok.
+      - name: orderdetails
+        description: Položky objednávok (produkt a množstvo).

@@ -1,0 +1,412 @@
+version: 2
+
+models:
+  - name: fact_orders
+    description: >
+      Faktová tabuľka objednávok. Zrno: jeden riadok = jedna položka objednávky
+      (jeden produkt v jednej objednávke).
+    columns:
+      - name: order_detail_id
+        description: Identifikátor položky objednávky (primárny kľúč faktu).
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: Číslo objednávky (degenerovaná dimenzia).
+        data_tests:
+          - not_null
+      - name: date_id
+        description: Dátum objednávky.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_id
+      - name: time_id
+        description: Čas objednávky.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_time')
+                field: time_id
+      - name: customer_id
+        description: Zákazník.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: employee_id
+        description: Zamestnanec, ktorý objednávku vybavil.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_employees')
+                field: employee_id
+      - name: shipper_id
+        description: Prepravca.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_shippers')
+                field: shipper_id
+      - name: product_id
+        description: Objednaný produkt.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_id
+      - name: quantity
+        description: Objednané množstvo (počet kusov).
+        data_tests:
+          - not_null
+      - name: product_price
+        description: Jednotková cena produktu (tržba za položku = quantity * product_price).
+        data_tests:
+          - not_null
+
+  - name: dim_customers
+    description: Dimenzia zákazníka s väzbami na adresu, mesto a krajinu.
+    columns:
+      - name: customer_id
+        description: Identifikátor zákazníka.
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_name
+        description: Názov firmy zákazníka.
+      - name: address_id
+        description: Adresa zákazníka.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('sdim_address')
+                field: address_id
+      - name: city_id
+        description: Mesto zákazníka.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('sdim_city')
+                field: city_id
+      - name: country_id
+        description: Krajina zákazníka.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('sdim_country')
+                field: country_id
+
+  - name: sdim_address
+    description: Podriadená dimenzia zákazníka – adresy.
+    columns:
+      - name: address_id
+        description: Umelý kľúč adresy.
+        data_tests:
+          - unique
+          - not_null
+      - name: address
+        description: Ulica a číslo.
+      - name: postal_code
+        description: PSČ.
+
+  - name: sdim_city
+    description: Podriadená dimenzia zákazníka – mestá.
+    columns:
+      - name: city_id
+        description: Umelý kľúč mesta.
+        data_tests:
+          - unique
+          - not_null
+      - name: city_name
+        description: Názov mesta.
+        data_tests:
+          - unique
+
+  - name: sdim_country
+    description: Podriadená dimenzia zákazníka – krajiny.
+    columns:
+      - name: country_id
+        description: Umelý kľúč krajiny.
+        data_tests:
+          - unique
+          - not_null
+      - name: country_name
+        description: Názov krajiny.
+        data_tests:
+          - unique
+
+  - name: dim_employees
+    description: Dimenzia zamestnanca.
+    columns:
+      - name: employee_id
+        description: Identifikátor zamestnanca.
+        data_tests:
+          - unique
+          - not_null
+      - name: last_name
+        description: Priezvisko.
+      - name: first_name
+        description: Meno.
+      - name: birth_date
+        description: Dátum narodenia.
+
+  - name: dim_shippers
+    description: Dimenzia prepravcu.
+    columns:
+      - name: shipper_id
+        description: Identifikátor prepravcu.
+        data_tests:
+          - unique
+          - not_null
+      - name: shipper_name
+        description: Názov prepravcu.
+
+  - name: dim_product
+    description: Dimenzia produktu s väzbami na kategóriu a údaje o dodávateľovi.
+    columns:
+      - name: product_id
+        description: Identifikátor produktu.
+        data_tests:
+          - unique
+          - not_null
+      - name: product_name
+        description: Názov produktu.
+      - name: unit
+        description: Opis balenia.
+      - name: supplier_name
+        description: Názov dodávateľa.
+        data_tests:
+          - not_null
+      - name: category_id
+        description: Kategória produktu.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('sdim_categories')
+                field: category_id
+      - name: supplier_address_id
+        description: Adresa dodávateľa.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('sdim_address_supplier')
+                field: supplier_address_id
+      - name: supplier_city_id
+        description: Mesto dodávateľa.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('sdim_city_supplier')
+                field: supplier_city_id
+      - name: supplier_country_id
+        description: Krajina dodávateľa.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('sdim_country_supplier')
+                field: supplier_country_id
+
+  - name: sdim_categories
+    description: Podriadená dimenzia produktu – kategórie.
+    columns:
+      - name: category_id
+        description: Identifikátor kategórie.
+        data_tests:
+          - unique
+          - not_null
+      - name: category_name
+        description: Názov kategórie.
+
+  - name: sdim_country_supplier
+    description: Podriadená dimenzia produktu – krajiny dodávateľov.
+    columns:
+      - name: supplier_country_id
+        description: Umelý kľúč krajiny dodávateľa.
+        data_tests:
+          - unique
+          - not_null
+      - name: country_name
+        description: Názov krajiny.
+        data_tests:
+          - unique
+
+  - name: sdim_city_supplier
+    description: Podriadená dimenzia produktu – mestá dodávateľov.
+    columns:
+      - name: supplier_city_id
+        description: Umelý kľúč mesta dodávateľa.
+        data_tests:
+          - unique
+          - not_null
+      - name: city_name
+        description: Názov mesta.
+        data_tests:
+          - unique
+
+  - name: sdim_address_supplier
+    description: Podriadená dimenzia produktu – adresy dodávateľov.
+    columns:
+      - name: supplier_address_id
+        description: Umelý kľúč adresy dodávateľa.
+        data_tests:
+          - unique
+          - not_null
+      - name: address
+        description: Ulica a číslo.
+      - name: postal_code
+        description: PSČ.
+
+  - name: dim_date
+    description: Dimenzia dátumu – každý deň od prvej po poslednú objednávku.
+    columns:
+      - name: date_id
+        description: Kľúč v tvare RRRRMMDD.
+        data_tests:
+          - unique
+          - not_null
+      - name: order_date
+        description: Kalendárny dátum.
+        data_tests:
+          - unique
+          - not_null
+      - name: year
+        description: Rok.
+      - name: week
+        description: Číslo týždňa v roku podľa ISO.
+      - name: day_id
+        description: Deň (deň v mesiaci a deň v týždni).
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('sdim_day')
+                field: day_id
+      - name: month_id
+        description: Mesiac.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('sdim_month')
+                field: month_id
+      - name: quarter_id
+        description: Štvrťrok.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('sdim_quarter')
+                field: quarter_id
+
+  - name: sdim_day
+    description: Podriadená dimenzia dátumu – kombinácie dňa v mesiaci a dňa v týždni.
+    columns:
+      - name: day_id
+        description: Kľúč = deň v mesiaci * 10 + číslo dňa v týždni podľa ISO (1 = pondelok).
+        data_tests:
+          - unique
+          - not_null
+      - name: day
+        description: Deň v mesiaci (1 – 31).
+      - name: day_of_week
+        description: Názov dňa v týždni, napr. Monday.
+
+  - name: sdim_month
+    description: Podriadená dimenzia dátumu – mesiac.
+    columns:
+      - name: month_id
+        description: Kľúč mesiaca (1 – 12).
+        data_tests:
+          - unique
+          - not_null
+      - name: month
+        description: Číslo mesiaca.
+      - name: month_name
+        description: Názov mesiaca, napr. July.
+
+  - name: sdim_quarter
+    description: Podriadená dimenzia dátumu – štvrťrok.
+    columns:
+      - name: quarter_id
+        description: Kľúč štvrťroka (1 – 4).
+        data_tests:
+          - unique
+          - not_null
+      - name: quarter
+        description: Číslo štvrťroka.
+      - name: quarter_label
+        description: Označenie štvrťroka, napr. Q3.
+
+  - name: dim_time
+    description: Dimenzia času – každá sekunda dňa.
+    columns:
+      - name: time_id
+        description: Kľúč v tvare HHMMSS.
+        data_tests:
+          - unique
+          - not_null
+      - name: minute
+        description: Minúta (0 – 59).
+      - name: second
+        description: Sekunda (0 – 59).
+      - name: ampm
+        description: Označenie dopoludnia alebo popoludnia.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['AM', 'PM']
+      - name: hour_id
+        description: Hodina dňa.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('sdim_hour')
+                field: hour_id
+      - name: part_of_day_id
+        description: Časť dňa.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('sdim_part_of_day')
+                field: part_of_day_id
+
+  - name: sdim_hour
+    description: Podriadená dimenzia času – hodina.
+    columns:
+      - name: hour_id
+        description: Kľúč hodiny (0 – 23).
+        data_tests:
+          - unique
+          - not_null
+      - name: hour
+        description: Hodina v 24-hodinovom formáte.
+      - name: hour_12
+        description: Hodina v 12-hodinovom formáte.
+
+  - name: sdim_part_of_day
+    description: Podriadená dimenzia času – časť dňa.
+    columns:
+      - name: part_of_day_id
+        description: Kľúč časti dňa.
+        data_tests:
+          - unique
+          - not_null
+      - name: part_of_day
+        description: Časť dňa (morning, afternoon, evening, night).

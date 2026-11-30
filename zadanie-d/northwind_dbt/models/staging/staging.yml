@@ -1,0 +1,198 @@
+version: 2
+
+models:
+  - name: stg_categories
+    description: Kategórie produktov zo zdroja bronze.categories.
+    columns:
+      - name: category_id
+        description: Identifikátor kategórie.
+        data_tests:
+          - unique
+          - not_null
+      - name: category_name
+        description: Názov kategórie, napr. Beverages.
+        data_tests:
+          - not_null
+      - name: description
+        description: Slovný opis kategórie.
+
+  - name: stg_customers
+    description: Očistení zákazníci zo zdroja bronze.customers.
+    columns:
+      - name: customer_id
+        description: Identifikátor zákazníka.
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_name
+        description: Názov firmy zákazníka.
+        data_tests:
+          - not_null
+      - name: contact_name
+        description: Meno kontaktnej osoby.
+      - name: address
+        description: Ulica a číslo.
+      - name: city
+        description: Mesto.
+      - name: postal_code
+        description: PSČ (text, môže obsahovať písmená; jeden zákazník ho nemá vyplnené).
+      - name: country
+        description: Krajina.
+
+  - name: stg_employees
+    description: Zamestnanci zo zdroja bronze.employees.
+    columns:
+      - name: employee_id
+        description: Identifikátor zamestnanca.
+        data_tests:
+          - unique
+          - not_null
+      - name: last_name
+        description: Priezvisko.
+      - name: first_name
+        description: Meno.
+      - name: birth_date
+        description: Dátum narodenia.
+      - name: photo
+        description: Názov súboru s fotografiou.
+      - name: notes
+        description: Poznámky o zamestnancovi.
+
+  - name: stg_shippers
+    description: Prepravcovia zo zdroja bronze.shippers.
+    columns:
+      - name: shipper_id
+        description: Identifikátor prepravcu.
+        data_tests:
+          - unique
+          - not_null
+      - name: shipper_name
+        description: Názov prepravcu.
+      - name: phone
+        description: Telefónne číslo.
+
+  - name: stg_suppliers
+    description: Dodávatelia zo zdroja bronze.suppliers.
+    columns:
+      - name: supplier_id
+        description: Identifikátor dodávateľa.
+        data_tests:
+          - unique
+          - not_null
+      - name: supplier_name
+        description: Názov dodávateľa.
+        data_tests:
+          - not_null
+      - name: contact_name
+        description: Meno kontaktnej osoby.
+      - name: address
+        description: Ulica a číslo.
+      - name: city
+        description: Mesto.
+      - name: postal_code
+        description: PSČ.
+      - name: country
+        description: Krajina.
+      - name: phone
+        description: Telefónne číslo.
+
+  - name: stg_products
+    description: Produkty zo zdroja bronze.products.
+    columns:
+      - name: product_id
+        description: Identifikátor produktu.
+        data_tests:
+          - unique
+          - not_null
+      - name: product_name
+        description: Názov produktu.
+        data_tests:
+          - not_null
+      - name: supplier_id
+        description: Dodávateľ produktu.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_suppliers')
+                field: supplier_id
+      - name: category_id
+        description: Kategória produktu.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_categories')
+                field: category_id
+      - name: unit
+        description: Opis balenia, napr. 10 boxes x 20 bags.
+      - name: price
+        description: Jednotková cena produktu.
+        data_tests:
+          - not_null
+
+  - name: stg_orders
+    description: Hlavičky objednávok zo zdroja bronze.orders.
+    columns:
+      - name: order_id
+        description: Identifikátor objednávky.
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: Zákazník, ktorý objednávku vytvoril.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+      - name: employee_id
+        description: Zamestnanec, ktorý objednávku vybavil.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_employees')
+                field: employee_id
+      - name: ordered_at
+        description: Dátum a čas objednávky (v zdroji je čas vždy 00:00:00).
+        data_tests:
+          - not_null
+      - name: shipper_id
+        description: Prepravca objednávky.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_shippers')
+                field: shipper_id
+
+  - name: stg_order_details
+    description: Položky objednávok zo zdroja bronze.orderdetails.
+    columns:
+      - name: order_detail_id
+        description: Identifikátor položky objednávky.
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: Objednávka, do ktorej položka patrí.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: product_id
+        description: Objednaný produkt.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_products')
+                field: product_id
+      - name: quantity
+        description: Objednané množstvo (počet kusov).
+        data_tests:
+          - not_null
